@@ -92,7 +92,7 @@ The scripts share their settings via [tools/common.sh](tools/common.sh). They ne
 [sjasmplus](https://github.com/z00m128/sjasmplus)),
 [tnylpo](https://gitlab.com/gbrein/tnylpo) and Turbo Pascal 3 for CP/M (the
 directory containing `TURBO.COM`, `TURBO.MSG` and `TURBO.OVR` goes into
-`TP3DIR`). Free Pascal and Turbo Pascal 5.5 (`TP55DIR` with `TPC.EXE` and
+`TP3DIR`, optionally with `TPC.COM`, see below). Free Pascal and Turbo Pascal 5.5 (`TP55DIR` with `TPC.EXE` and
 `TURBO.TPL`, run under [emu2](https://github.com/dmsc/emu2) given by `EMU2`)
 are optional; their build scripts skip them if they're missing. `PASTA` points
 to the `pasta80` binary if it isn't the default one. Running and testing the
@@ -138,8 +138,12 @@ zips end up as artifacts of the run, and optionally (if a release tag is given
 when starting it) attached to that release.
 
 **CP/M.** `tools/tp3c.sh src/tp3 advent` compiles the game with Turbo Pascal 3
-under tnylpo by remote-controlling the `TURBO.COM` menu (it converts the line
-endings to CRLF, which TP3 needs, in a build directory). Copy `advent.com` and
+under tnylpo (it converts the line endings to CRLF, which TP3 needs, in a
+build directory). If `TP3DIR` contains `TPC.COM`, a patched `TURBO.COM` that
+compiles the file given on the command line (`TPC ADVENT E800`, with an
+optional end address) and exits, it uses that. Otherwise it remote-controls
+the `TURBO.COM` menu, which takes about 20 seconds per program instead of a
+fraction of a second. Copy `advent.com` and
 the five `.DTA` files to a CP/M disk and run
 `advent`. Of course the sources can also be compiled with TP3 directly.
 
@@ -315,7 +319,7 @@ to be lost. The compiled VT-100 texts still exist in `ADVTXT.100`, though.
 - **CP/M memory.** TP3 places the data at the end address of the system it
   compiles on, which under tnylpo is $FC31, almost 64K. That would crash on
   most real CP/M machines, so the build sets the end address to $E800
-  (`TP3END` in [tools/tp3c.sh](tools/tp3c.sh), TP3's options menu). This
+  (`TP3END` in [tools/tp3c.sh](tools/tp3c.sh), the second parameter of `TPC.COM` or TP3's options menu). This
   leaves 34.9K code (plus TP3's 8K runtime), 6.4K data and 9.7K free memory
   for heap and stack, so the game needs a TPA up to at least $E800. The
   walkthrough still works with $E500 but not with $E400 (run-time error FF,

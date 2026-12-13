@@ -1,16 +1,19 @@
 #!/bin/bash
-# Compiles a program with CP/M Turbo Pascal 3 under tnylpo by remote-controlling
-# the TURBO.COM menu. Adapted from AdvPas500/tools/tp3c.sh.
+# Compiles a program with CP/M Turbo Pascal 3 under tnylpo.
 #
 # usage: tools/tp3c.sh <dir> <main> [<builddir>]   (main without .pas)
 #
 # The sources are copied into the build directory (default <dir>/build-tp3)
 # with CRLF line endings and a ^Z appended, which TP3 needs. The .COM file ends
-# up there, too. Prints the compiler summary or the error message with line
-# number and source line.
+# up there, too. Prints the compiler summary or the error message with file
+# and line number.
 #
 # TP3END sets the end address of the program (hex, e.g. E400). By default TP3
 # uses the one of the system it runs on, which under tnylpo is close to 64K.
+#
+# Uses TPC.COM, the command line variant of TURBO.COM, if it's in TP3DIR.
+# Otherwise it remote-controls the TURBO.COM menu (adapted from
+# AdvPas500/tools/tp3c.sh), which is much slower.
 
 set -e
 TP3DIR=${TP3DIR:-$HOME/Retro/tp3cpm}
@@ -20,7 +23,9 @@ BUILD=${3:-$SRC/build-tp3}
 
 rm -rf "$BUILD"
 mkdir -p "$BUILD"
-cp "$TP3DIR/turbo.com" "$TP3DIR/turbo.msg" "$TP3DIR/turbo.ovr" "$BUILD/"
+for f in turbo.com turbo.msg turbo.ovr tpc.com; do
+  [ -e "$TP3DIR/$f" ] && cp "$TP3DIR/$f" "$BUILD/"
+done
 for f in "$SRC"/*.pas; do
   b=$(basename "$f" | tr 'A-Z' 'a-z')
   perl -pe 's/\r?\n/\r\n/' "$f" > "$BUILD/$b"
@@ -28,6 +33,17 @@ for f in "$SRC"/*.pas; do
 done
 
 cd "$BUILD"
+if [ -e tpc.com ]; then
+  # The line counter is updated with CRs, so only the last state remains.
+  if tnylpo tpc "$MAIN" $TP3END > tp3.log 2>&1; then
+    tr '\r' '\n' < tp3.log | grep -a -E 'lines|Code|Free|Data'
+  else
+    tr '\r' '\n' < tp3.log | grep -a -E 'Error|Syntax|Invalid|not found' || cat tp3.log
+    exit 1
+  fi
+  exit 0
+fi
+
 # Y = load error messages, O C [E addr] Q = compile to .COM file (with end
 # address), M = main file,
 # C = compile; on error: ESC, ^K^D leaves the editor; Q = quit.

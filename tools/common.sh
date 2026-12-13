@@ -4,7 +4,8 @@
 # All tool locations can be overridden by environment variables:
 #
 #   PASTA     the pasta80 binary
-#   TP3DIR    CP/M Turbo Pascal 3 (turbo.com, turbo.msg, turbo.ovr)
+#   TP3DIR    CP/M Turbo Pascal 3 (turbo.com, turbo.msg, turbo.ovr, optionally
+#             tpc.com)
 #   TP55DIR   Turbo Pascal 5.5 (TPC.EXE, TURBO.TPL)
 #   EMU2      the emu2 DOS emulator
 #   FAB       the Fab Agon emulator source tree (for firmware/mos_platform.bin)
