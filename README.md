@@ -10,8 +10,11 @@ The ports have been conducted with the help of Claude Code Opus 5.5.
 
 ## Status
 
-Ready-to-run versions for the Agon, Spectrum Next, CP/M, DOS, Linux, Windows
-and macOS (with data files) are available on the [releases page](https://github.com/pleumann/advpas350/releases).
+Ready-to-run versions for the Agon, Spectrum Next, CP/M, MSX, DOS, Linux,
+Windows and macOS (with data files) are available on the [releases page](https://github.com/pleumann/advpas350/releases).
+The zip files are named after the compiler and the platform, e.g.
+`advpas350-tp-cpm.zip` and `advpas350-pasta-cpm.zip` for the two CP/M
+versions, so the compilers can be compared on the same machine.
 
 The following compilers are currently supported:
 
@@ -27,9 +30,11 @@ The following table shows the status per compiler and target.
 | Free Pascal | Any   | Works (`{$MODE TP}` in the source), completes the 350 point walkthrough. Tested on Linux, Windows and macOS (see Other systems below). | ![Screenshot](images/macos.png) |
 | Turbo Pascal 3 | CP/M | Works (`advent.com` 43,136 bytes plus 6.4K data at run time, no overlays needed), completes the 350 point walkthrough. | ![Screenshot](images/cpm.png) |
 | Turbo Pascal 5.5 | DOS           | Works (33K code), completes the 350 point walkthrough. | ![Screenshot](images/dos.png) |
-| PASTA/80 | Agon          | Works, with overlays (`advent.bin` 24,223 bytes, `advent.ovr` 65,536 bytes for eight 8K slots). Completes the 350 point walkthrough. Also played on a real Agon, including saving and restoring a game. | ![Screenshot](images/agon.png) |
-| PASTA/80 | Spectrum Next | Works with overlays, at 28 MHz. Needs to be compiled to start address $6000 (resident part 22.8K, leaving 7.9K heap). Played manually in CSpect and on a real Next (up to the bird and the rod, including saving and restoring a game), walkthrough not yet run due to lack of automation. | ![Screenshot](images/next.png) |
-|PASTA/80 | CP/M          | Too large (about 63.8K without overlays, including 4.5K static data, and PASTA/80 has no overlays on disk yet). | n/a |
+| PASTA/80 | Agon          | Works, with overlays (`advent.bin` 24,796 bytes, `advent.ovr` 65,536 bytes for eight 8K slots). Completes the 350 point walkthrough. Also played on a real Agon, including saving and restoring a game. | ![Screenshot](images/agon.png) |
+| PASTA/80 | Spectrum Next | Works with overlays, at 28 MHz. Needs to be compiled to start address $6000 (resident part 22.9K, leaving 8.1K heap). The texts are word-wrapped for the 32 column screen. Played manually in CSpect and on a real Next (up to the bird and the rod, including saving and restoring a game), walkthrough not yet run due to lack of automation. | ![Screenshot](images/next.png) |
+| PASTA/80 | CP/M          | Works, with overlays loaded from disk (`advent.com` 24,751 bytes, eight overlay files `advent.o00` to `advent.o07` with 3.3K to 7.1K each). Needs a TPA up to $B000 only. Completes the 350 point walkthrough. | ![Screenshot](images/pasta-cpm.png) |
+| PASTA/80 | MSX           | Works on any MSX with MSX-DOS 1, MSX-DOS 2 or Nextor, with overlays loaded from disk like on CP/M. The texts are word-wrapped for the 40 column screen. Completes the 350 point walkthrough (in openMSX). | ![Screenshot](images/msx1.png) |
+| PASTA/80 | MSX2          | Works on an MSX2 with MSX-DOS 2 or Nextor and a memory mapper, which holds the overlays. Switches to 80 columns. Completes the 350 point walkthrough (in openMSX). | ![Screenshot](images/msx2.png) |
 |PASTA/80 | Spectrum 128K | Not yet. Has overlays, but no file I/O and too little resident memory. Maybe later with esxDOS. | n/a |
 |PASTA/80 | Spectrum 48K  | Not yet. Has no overlays, no file I/O and too little resident memory. Maybe later with esxDOS. | n/a |
 
@@ -45,7 +50,7 @@ walkthrough test (see below) makes sure that they all play the same game.
 | [src/fpc](src/fpc) | Free Pascal (TP mode) | macOS (Linux etc. untested) |
 | [src/tp3](src/tp3) | Turbo Pascal 3 | CP/M |
 | [src/tp55](src/tp55) | Turbo Pascal 5.5 | DOS |
-| [src/pasta](src/pasta) | PASTA/80 | Agon, Spectrum Next (later 128K) |
+| [src/pasta](src/pasta) | PASTA/80 | Agon, Spectrum Next, CP/M, MSX, MSX2 (later 128K) |
 
 The original sources in [src/omsi](src/omsi) make comparisons easy:
 `diff src/omsi/subs1.pas src/tp3/subs1.pas` shows exactly what the port changed
@@ -59,7 +64,7 @@ Each tree has the same files:
 |------|----------|
 | `advent.pas` | Main program (formerly MAIN). Includes all other modules. |
 | `advgbl.pas` | Global declarations (formerly ADVGBL). |
-| `compat.pas` | New. Helpers that emulate OMSI's file buffer semantics, plus `SAYLINE` for text output. |
+| `compat.pas` | New. Helpers that emulate OMSI's file buffer semantics, plus `SAYLINE` for text output (with word wrap for narrow screens in PASTA/80). |
 | `advfls.pas` | Separate program that creates the data files from `ADVENTURE.DAT` (formerly ADVFLS, now also does POOF's job). |
 | everything else | One file per original module, e.g. `subs1.pas` for SUBS1. |
 
@@ -72,9 +77,9 @@ anywhere:
 
 | Script | Does |
 |--------|------|
-| `build.sh` | Builds the data files and the game from scratch into `build/fpc`, `build/cpm`, `build/tp55` or `build/agon` and `build/next`. |
-| `run.sh [seed]` | Starts the game from there, in the emulator if needed. Saved games are kept in that directory. |
-| `test.sh` | Plays the 350 point walkthrough and compares the transcript with the expected one (see [Testing](#testing)). |
+| `build.sh` | Builds the data files and the game from scratch into `build/fpc`, `build/tp-cpm`, `build/tp-dos` or `build/pasta-agon`, `build/pasta-next`, `build/pasta-cpm`, `build/pasta-msx1` and `build/pasta-msx2`. |
+| `run.sh [seed]` | Starts the game from there, in the emulator if needed. Saved games are kept in that directory. For PASTA/80, the target can be given first (`src/pasta/run.sh cpm 1234`, default `agon`). |
+| `test.sh` | Plays the 350 point walkthrough and compares the transcript with the expected one (see [Testing](#testing)). For PASTA/80, the targets can be given (`src/pasta/test.sh cpm msx1`, default all). |
 
 `tools/build.sh` calls the build scripts of all trees, and with `--test` also
 the test scripts:
@@ -84,8 +89,10 @@ $ tools/build.sh           # Data files and all versions
 $ tools/build.sh --test    # Additionally plays the 350 point walkthrough on each
 $ src/tp3/build.sh         # Only the CP/M version
 $ src/tp3/run.sh 1234      # Play it under tnylpo, with random seed 1234
+$ src/pasta/run.sh msx1    # Play the PASTA/80 MSX version in openMSX
 $ tools/package.sh         # Zip files for all versions in build/release
-$ tools/package.sh fpc     # Only the zip for the host (e.g. advpas350-macos.zip)
+$ tools/package.sh fpc     # Only the zip for the host (e.g. advpas350-fpc-macos.zip)
+$ tools/package.sh pasta-cpm tp-cpm   # Only the two CP/M versions
 ```
 
 The scripts share their settings via [tools/common.sh](tools/common.sh). They need [PASTA/80](https://github.com/pleumann/pasta80) (with
@@ -98,8 +105,12 @@ are optional; their build scripts skip them if they're missing. `PASTA` points
 to the `pasta80` binary if it isn't the default one. Running and testing the
 Agon version needs the
 [Fab Agon emulator](https://github.com/tomm/fab-agon-emulator) (`FAB`,
-`AGON_CLI`, see [tools/run-agon.sh](tools/run-agon.sh)). Doing it by hand works
-like this:
+`AGON_CLI`, see [tools/run-agon.sh](tools/run-agon.sh)), the MSX versions
+need [openMSX](https://openmsx.org) (`OPENMSX`) with an MSX2 machine, a memory
+mapper and the [Nextor](https://github.com/Konamiman/Nextor) ROM (`MSXARGS`),
+plus a directory with `NEXTOR.SYS` and `COMMAND2.COM` (`NEXTOR`, see
+[tools/run-msx.sh](tools/run-msx.sh)). The MSX tests are skipped if openMSX
+or Nextor aren't found. Doing it by hand works like this:
 
 **Data files.** The game reads its text, vocabulary and tables from random
 access files, just like the original. These are created by ADVFLS. Each tree
@@ -155,6 +166,22 @@ the five `.DTA` files to a CP/M disk and run
 change into it and type `advent`. The game opens its files without a path, so
 it must be started from that directory. MOS 3 is required; MOS 2.x reports
 "Invalid executable".
+
+**CP/M with PASTA/80.** `pasta80 --cpm --ovr --end 0xAFFF --release
+advent.pas` in `src/pasta` gives `advent.com` and the overlay files
+`advent.o00` to `advent.o07`. Copy them and the five `.DTA` files to a CP/M
+disk and run `advent`. The overlays are loaded from the current drive into
+the 8K below the end address whenever they are needed.
+
+**MSX.** `pasta80 --msx1 --ovr --release advent.pas` gives `advent.com` and
+`advent.o00` to `advent.o07` for MSX-DOS 1, `--msx2` the same for MSX-DOS 2
+(or Nextor), which loads all overlays into RAM segments of the memory mapper
+when the game starts. Copy them and the five `.DTA` files into one directory
+of an MSX disk, change into it and run `advent`. To try it in openMSX, use a
+host directory as disk (`-diska`) that also contains `NEXTOR.SYS` and
+`COMMAND2.COM`, e.g. with
+`openmsx -machine Philips_NMS_8245 -ext ram512k -cart Nextor-2.1.4.StandaloneASCII16.ROM -romtype ASCII16 -diska <dir>`.
+openMSX shows the directory as a 720K disk, so it shouldn't contain much else.
 
 **Random seed.** All versions take an optional integer on the command line
 (`advent 1234`), which is used as the seed of the random number generator.
@@ -216,8 +243,9 @@ there the seed will always be random.)
 | Local procedure `OBJECT` in PARSE (reserved word) | `OBJCT` | as is | `OBJCT` | as is |
 | Boolean evaluation | complete via `{$B+}` | complete (default) | complete via `{$B+}` | complete (default) |
 | Pointer accessed before checking for NIL (5 places) | checked first | as is | checked first | as is |
-| Directives | `{$MODE TP}`, `{$B+}` | `{$A-}`, `{$C-}` | `{$B+}` | `{$A-}` (locals on stack), `{$M 2048}` |
+| Directives | `{$MODE TP}`, `{$B+}` | `{$A-}`, `{$C-}` | `{$B+}` | `{$A-}` (locals on stack), `{$M 1024}` |
 | Overlays | none | none | none | `OVERLAY` prefixes |
+| Screens narrower than the 72 column texts | n/a | n/a | n/a | word wrap in `SAYLINE` |
 
 Some notes on these:
 
@@ -242,24 +270,40 @@ Some notes on these:
   for the recursion `SAYIT` -> `PARSE`, and on the Agon because static locals
   of an overlay would be reset when the overlay is reloaded. In Free Pascal and
   Turbo Pascal 5.5 `$A` means alignment and would change the record layout.
-- **`{$M 2048}`** reduces PASTA/80's stack to 2K, which is plenty (checked with
-  `{$K+}` during the full walkthrough).
+- **`{$M 1024}`** reduces PASTA/80's stack to 1K, which is plenty (checked with
+  `{$K+}` during the full walkthrough, which needs less than 512 bytes). This
+  leaves more heap on the Spectrum Next.
 - **Overlays.** With `--ovr`, PASTA/80 puts the game into eight overlays, all
   below 8K. The grouping loosely follows ADVBLD.ODL: base routines (SUBS0,
   SUBS1, SPEAK, GETIN, ASK, ...) stay resident, the rest is grouped by usage
   (input parsing, main loop, verbs, travel, initialization etc.). Without
-  `--ovr` the `OVERLAY` markers are ignored. The TP3 version fits into a CP/M
+  `--ovr` the `OVERLAY` markers are ignored. Where they live depends on the
+  target: in the Agon's and the Next's extra RAM, in the MSX2's memory mapper,
+  and in files on disk on CP/M and MSX-DOS 1. The TP3 version fits into a CP/M
   TPA without overlays.
+- **Word wrap.** The texts in `ADVENTURE.DAT` are filled to 72 columns, which
+  doesn't fit the 32 columns of the Spectrum or the 40 columns of the MSX.
+  So in PASTA/80, `SAYLINE` joins the lines of a message and wraps them at word
+  boundaries to `ScreenWidth - 1` columns (one less, since some machines
+  already move the cursor to the next line after writing the last column).
+  Lines starting with a blank, like the "POOF!!" in message 82, start a new
+  line, so they keep their layout. `SPEAK` and `PSPEAK` call the new `SAYEND`
+  after the last line of a message. On screens with at least 73 columns
+  (CP/M, Agon, MSX2) and when compiled with `--printer` (which the MSX tests
+  use), the lines are written as they are, like in the original. The texts
+  the program writes itself (e.g. the score) aren't wrapped. The MSX2 version
+  switches to 80 columns (`SETSCREENWIDTH(80)`, only compiled for
+  `SYS_MSX2`).
 - **Heap.** Compiled with `HEAPINFO` defined, the PASTA/80 version shows how
   much heap `INITIALIZE` uses (about 7.2K for the travel table).
 - **Spectrum Next.** `src/pasta/build.sh` also builds the Next version, with
-  `pasta80 --zxnext --ovr --run --start '$6000' --release advent.pas`, into
-  `build/next/advent.run` (a directory the Next starts directly, including the
+  `pasta80 --zxnext --ovr --dir --start 0x6000 --release advent.pas`, into
+  `build/pasta-next/advent.run` (a directory the Next starts directly, including the
   data files). The resident part only fits if it starts at `$6000`. The main program switches the Next to 28 MHz
   (`SETCPUSPEED(3)`, only compiled for `SYS_ZXNEXT`). On all Spectrum
   targets, `SAYLINE` sets the ROM's scroll counter (`SCR_CT`, address 23692)
   to 255 before each line, so long messages never stop with "Scroll?". To
-  try it in an emulator, start `build/next/advent.run` there (e.g. CSpect
+  try it in an emulator, start `build/pasta-next/advent.run` there (e.g. CSpect
   with an SD card image containing it).
 
 ### Removed: wizardry
@@ -324,11 +368,16 @@ to be lost. The compiled VT-100 texts still exist in `ADVTXT.100`, though.
   for heap and stack, so the game needs a TPA up to at least $E800. The
   walkthrough still works with $E500 but not with $E400 (run-time error FF,
   heap and stack collide while loading), so the game needs about 8.7K heap
-  and stack under TP3. Not tested on real hardware.
+  and stack under TP3. Not tested on real hardware. The PASTA/80 version is
+  built with the end address $AFFF: 24.2K resident code and data, about 7.2K
+  heap, 1K stack and the 8K overlay window fit below $B000, so it also runs
+  on CP/M systems with a much smaller TPA. In exchange, it loads overlays from
+  disk while playing.
 - **Comparing sizes.** PASTA/80 puts the static variables into the binary,
-  Turbo Pascal doesn't (they are allocated at run time). So the 63.8K of
-  PASTA/80's CP/M version (4.5K of which are static data) compare to about
-  49.6K for TP3 (43.1K `advent.com` plus 6.4K data), not to 43.1K.
+  Turbo Pascal doesn't (they are allocated at run time). Without overlays and
+  word wrap, PASTA/80's CP/M version would be 63.8K (4.5K of which are static
+  data), compared to about 49.6K for TP3 (43.1K `advent.com` plus 6.4K data).
+  With overlays, it is 24.2K resident plus 40.3K in the overlay files.
 - **Original limitations stay.** The lamp lasts 330 turns (1000 if you ask
   for instructions, which costs 5 points). The 350 point walkthrough in
   `tests/walkthrough.txt` needs 424 turns. The lamp runs out of power just
@@ -340,14 +389,28 @@ to be lost. The compiled VT-100 texts still exist in `ADVTXT.100`, though.
 
 `src/*/test.sh` (or `tools/build.sh --test` for all of them) plays
 `tests/walkthrough.txt` with each version, using
-the random seed 1234 from the command line: on the host, under tnylpo, under
-emu2 and in the Fab Agon CLI emulator. It compares the transcripts with
-`tests/expected.txt` (results in `build/test`). Since the random number generator is the same
+the random seed 1234 from the command line: on the host, under tnylpo (both
+CP/M versions), under emu2, in the Fab Agon CLI emulator and in openMSX (MSX
+and MSX2). It compares the transcripts with
+`tests/expected.txt` (results in `build/test`, named like the builds, e.g.
+`build/test/pasta-cpm.txt`). Since the random number generator is the same
 everywhere, there is a single expected transcript for all platforms.
 [tools/normalize.sh](tools/normalize.sh) strips emulator banners and blank lines
 before the comparison, and [tools/echo-input.py](tools/echo-input.py) inserts the
-input lines into the transcripts of the host and DOS versions, which read from
-a redirected stdin. The walkthrough collects all 15 treasures, deals with the
+input lines into the transcripts of the host, DOS and MSX versions, which read
+from a redirected stdin.
+
+openMSX runs headless and as fast as possible for the MSX tests (a few
+seconds per run, see [tools/run-msx.sh](tools/run-msx.sh)). The disk is a
+temporary directory with Nextor, the game and an `AUTOEXEC.BAT` that starts the
+game with the walkthrough redirected to it and then runs a three-byte
+`QUIT.COM` (`out ($2E),a`), which ends openMSX via a watchpoint. Since there
+is no other way to get the screen contents out of openMSX, the test compiles
+the game once more with `--printer` and records the printer output. With
+`--printer` there is no word wrap, so the transcript is the same as on the
+other platforms. The word wrap was checked separately by forcing the width to
+39 and 31 columns: the transcript contains the same words, and no text line
+is too long. The walkthrough collects all 15 treasures, deals with the
 troll, bear, dragon, pirate and dwarves, drops the magazine at Witt's End,
 waits for the cave to close and ends with the blast at the right end of the
 repository: 350 out of 350 points.
