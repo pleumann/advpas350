@@ -33,7 +33,7 @@ The following table shows the status per compiler and target.
 | PASTA/80 | Agon          | Works, with overlays (`advent.bin` 24,796 bytes, `advent.ovr` 65,536 bytes for eight 8K slots). Completes the 350 point walkthrough. Also played on a real Agon, including saving and restoring a game. | ![Screenshot](images/agon.png) |
 | PASTA/80 | Spectrum Next | Works with overlays, at 28 MHz. Needs to be compiled to start address $6000 (resident part 22.9K, leaving 8.1K heap). The texts are word-wrapped for the 32 column screen. Played manually in CSpect and on a real Next (up to the bird and the rod, including saving and restoring a game), walkthrough not yet run due to lack of automation. | ![Screenshot](images/next.png) |
 | PASTA/80 | CP/M          | Works, with overlays loaded from disk (`advent.com` 24,751 bytes, eight overlay files `advent.o00` to `advent.o07` with 3.3K to 7.1K each). Needs a TPA up to $B000 only. Completes the 350 point walkthrough. | ![Screenshot](images/pasta-cpm.png) |
-| PASTA/80 | MSX           | Works on any MSX with MSX-DOS 1, MSX-DOS 2 or Nextor, with overlays loaded from disk like on CP/M. The texts are word-wrapped for the 40 column screen. Completes the 350 point walkthrough (in openMSX). | ![Screenshot](images/msx1.png) |
+| PASTA/80 | MSX           | Works on any MSX with MSX-DOS 1, MSX-DOS 2 or Nextor, with overlays loaded from disk like on CP/M. The texts are word-wrapped to the current screen width (`WIDTH`/`MODE`, e.g. 40 columns). Completes the 350 point walkthrough (in openMSX). | ![Screenshot](images/msx1.png) |
 | PASTA/80 | MSX2          | Works on an MSX2 with MSX-DOS 2 or Nextor and a memory mapper, which holds the overlays. Switches to 80 columns. Completes the 350 point walkthrough (in openMSX). | ![Screenshot](images/msx2.png) |
 |PASTA/80 | Spectrum 128K | Not yet. Has overlays, but no file I/O and too little resident memory. Maybe later with esxDOS. | n/a |
 |PASTA/80 | Spectrum 48K  | Not yet. Has no overlays, no file I/O and too little resident memory. Maybe later with esxDOS. | n/a |
@@ -282,12 +282,14 @@ Some notes on these:
   and in files on disk on CP/M and MSX-DOS 1. The TP3 version fits into a CP/M
   TPA without overlays.
 - **Word wrap.** The texts in `ADVENTURE.DAT` are filled to 72 columns, which
-  doesn't fit the 32 columns of the Spectrum or the 40 columns of the MSX.
+  doesn't fit the 32 columns of the Spectrum or the usual 40 columns of the
+  MSX.
   So in PASTA/80, `SAYLINE` joins the lines of a message and wraps them at word
   boundaries to `ScreenWidth - 1` columns (one less, since some machines
   already move the cursor to the next line after writing the last column).
-  Lines starting with a blank, like the "POOF!!" in message 82, start a new
-  line, so they keep their layout. `SPEAK` and `PSPEAK` call the new `SAYEND`
+  On the MSX, `ScreenWidth` is the width currently set with `WIDTH` or `MODE`,
+  so the MSX version adapts to it. Lines starting with a blank, like the
+  "POOF!!" in message 82, start a new line, so they keep their layout. `SPEAK` and `PSPEAK` call the new `SAYEND`
   after the last line of a message. On screens with at least 73 columns
   (CP/M, Agon, MSX2) and when compiled with `--printer` (which the MSX tests
   use), the lines are written as they are, like in the original. The texts

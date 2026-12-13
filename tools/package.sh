@@ -152,8 +152,9 @@ the current drive whenever they are needed."
 "Copy all files into one directory of a disk, change into it and type
 \"advent\". Runs on any MSX with MSX-DOS 1, MSX-DOS 2 or Nextor. The overlays
 (ADVENT.O00 to ADVENT.O07) are loaded from disk whenever they are needed.
-On a 40 column screen the texts are wrapped at word boundaries; on an MSX2
-with MSX-DOS 2, \"MODE 80\" before starting the game shows them as they are."
+The texts are wrapped at word boundaries to the current screen width (as set
+with WIDTH or MODE). On an MSX2 with MSX-DOS 2, \"MODE 80\" before starting
+the game shows them as they are."
       ;;
     pasta-msx2)
       package pasta-msx2 pasta-msx2 "MSX2 with MSX-DOS 2" "PASTA/80" \
