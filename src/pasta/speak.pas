@@ -29,7 +29,8 @@ BEGIN
 	    WHILE LOC=OLDLC DO BEGIN
 		SAYLINE(TXT);
 		GETTXT
-	    END
+	    END;
+	    SAYEND	{ CHANGED: End of the word-wrapped message. }
 	END
     END
 END;
