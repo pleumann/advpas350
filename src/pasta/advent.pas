@@ -20,9 +20,10 @@ recursion SAYIT -> PARSE and for overlays calling other overlays (on the Agon,
 static locals of an overlay would be reset when it is reloaded).  }
 {$A-}
 
-{ CHANGED: 2K of stack are plenty (checked with $K+ during the walkthrough) and
-leave more room for the heap on the Spectrum Next.  }
-{$M 2048}
+{ CHANGED: 1K of stack is plenty (checked with $K+ during the walkthrough,
+which needs less than 512 bytes) and leaves more room for the heap on the
+Spectrum Next.  }
+{$M 1024}
 
 {$I advgbl.pas}
 {$I compat.pas}
