@@ -77,7 +77,7 @@ jobs:
       - name: Keep zip as artifact
         uses: actions/upload-artifact@v4
         with:
-          name: advpas350-${{ matrix.name }}
+          name: advpas350-fpc-${{ matrix.name }}
           path: build/release/*.zip
 
       - name: Attach zip to release

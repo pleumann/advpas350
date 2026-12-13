@@ -10,6 +10,10 @@
 #   EMU2      the emu2 DOS emulator
 #   FAB       the Fab Agon emulator source tree (for firmware/mos_platform.bin)
 #   AGON_CLI  its CLI emulator binary
+#   OPENMSX   the openMSX binary
+#   MSXARGS   openMSX options for an MSX2 machine with Nextor and a memory
+#             mapper (machine, extensions, Nextor ROM)
+#   NEXTOR    a directory with NEXTOR.SYS and COMMAND2.COM
 #   PYTHON    Python 3
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -25,6 +29,12 @@ FAB=${FAB:-/Users/joerg/Projekte/fab-agon-emulator}
 # The stock CLI emulator feeds at most one input line per second.  Point
 # AGON_CLI to a build with a shorter delay to speed things up.
 AGON_CLI=${AGON_CLI:-$FAB/target/release/agon-cli-emulator}
+if [ -z "$OPENMSX" ]; then
+  OPENMSX=/Applications/openMSX.app/Contents/MacOS/openmsx
+  [ -x "$OPENMSX" ] || OPENMSX=$(command -v openmsx || true)
+fi
+MSXARGS=${MSXARGS:--machine Philips_NMS_8245 -ext ram512k -cart $HOME/Downloads/Nextor-2.1.4.StandaloneASCII16.ROM -romtype ASCII16}
+NEXTOR=${NEXTOR:-$HOME/Retro/nextor2}
 # Python 3, which is just "python" on some systems (e.g. Windows).
 PYTHON=${PYTHON:-$(command -v python3 || command -v python)}
 

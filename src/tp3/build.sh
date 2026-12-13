@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the Turbo Pascal 3 version for CP/M.  -> build/cpm/
+# Builds the Turbo Pascal 3 version for CP/M.  -> build/tp-cpm/
 #
 # Compiles ADVFLS and the game with TP3 under tnylpo (see tools/tp3c.sh),
 # creates the data files (*.DTA) with ADVFLS and checks them against the
@@ -9,7 +9,7 @@
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/../../tools/common.sh"
-OUT="$BUILD/cpm"
+OUT="$BUILD/tp-cpm"
 rm -rf "$OUT"
 mkdir -p "$OUT"
 TMP=$(mktemp -d)

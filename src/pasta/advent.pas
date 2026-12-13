@@ -139,6 +139,9 @@ BEGIN {MAIN PROGRAM}
 {$IFDEF SYS_ZXNEXT}
     SETCPUSPEED(3);	{ CHANGED: Run the Next at 28 MHz.  }
 {$ENDIF}
+{$IFDEF SYS_MSX2}
+    SETSCREENWIDTH(80);	{ CHANGED: The texts are 72 columns wide.  }
+{$ENDIF}
 
     {  Initialize everything.  }
 {$IFDEF HEAPINFO}

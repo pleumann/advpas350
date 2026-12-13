@@ -4,10 +4,20 @@
 #
 # usage: tools/package.sh [<target>...]   (after the builds, ideally tested)
 #
-# Targets are agon, next, cpm, dos and fpc; the default is all of them. The name of
-# the fpc zip depends on the system it was built on: advpas350-macos.zip
-# (universal binary) or advpas350-macos-arm64.zip, advpas350-linux-x86_64.zip,
-# advpas350-linux-arm64.zip or advpas350-windows.zip.
+# The targets are named after the compiler and the platform:
+#
+#   tp-cpm       CP/M, Turbo Pascal 3            -> advpas350-tp-cpm.zip
+#   tp-dos       MS-DOS, Turbo Pascal 5.5        -> advpas350-tp-dos.zip
+#   pasta-agon   Agon Light, PASTA/80            -> advpas350-pasta-agon.zip
+#   pasta-next   ZX Spectrum Next, PASTA/80      -> advpas350-pasta-next.zip
+#   pasta-cpm    CP/M, PASTA/80                  -> advpas350-pasta-cpm.zip
+#   pasta-msx1   MSX with MSX-DOS 1, PASTA/80    -> advpas350-pasta-msx1.zip
+#   pasta-msx2   MSX2 with MSX-DOS 2, PASTA/80   -> advpas350-pasta-msx2.zip
+#   fpc          the host, Free Pascal           -> advpas350-fpc-<system>.zip
+#
+# The default is all of them. <system> depends on the system the fpc version
+# was built on: macos (universal binary) or macos-arm64, linux-x86_64,
+# linux-arm64 or windows.
 
 set -e
 . "$(dirname "$0")/common.sh"
@@ -27,27 +37,31 @@ makezip() {
   fi
 }
 
-# package <build dir> <name> <system> <files> <how to run>
+# package <build dir> <name> <system> <compiler> <files> <how to run>
 package() {
   local dir="$OUT/advpas350-$2"
   [ -d "$BUILD/$1" ] || { echo "build/$1 not found, run its build.sh first"; exit 1; }
   rm -rf "$dir"
   mkdir -p "$dir"
-  cp -R $4 "$dir/"
-  cat > "$dir/README.txt" <<EOF
-Colossal Cave Adventure (350 points) for $3
-
-Barry C. Breen's "Adventures in Pascal" (OMSI Pascal, RSX-11M, 1980-1983),
-ported to $3. Sources, documentation and other platforms:
+  cp -R $5 "$dir/"
+  {
+    echo "Colossal Cave Adventure (350 points) for $3"
+    echo
+    echo "Barry C. Breen's \"Adventures in Pascal\" (OMSI Pascal, RSX-11M," \
+      "1980-1983), ported to $3 and compiled with $4. Sources, documentation" \
+      "and versions for other platforms and compilers:" |
+      fold -s -w 76 | sed 's/ *$//'
+    cat <<EOF
 
   $URL
 
-$5
+$6
 
 An optional number on the command line is used as the random seed, so the
 same number gives the same game (e.g. "advent 1234"). The game keeps up to
 three suspended games in ADVWIZ.DTA.
 EOF
+  } > "$dir/README.txt"
   perl -pi -e 's/\r?\n/\r\n/' "$dir/README.txt"
   makezip "advpas350-$2"
   rm -rf "$dir"
@@ -87,22 +101,36 @@ or allow it under System Settings, Privacy & Security."
       return
       ;;
   esac
-  package fpc "$name" "$system" "$BUILD/fpc/advent* $BUILD/fpc/*.DTA" "$how
+  package fpc "fpc-$name" "$system" "Free Pascal" "$BUILD/fpc/advent* $BUILD/fpc/*.DTA" "$how
 The game opens its data files without a path, so it must be started from
 that directory."
 }
 
-for t in ${*:-agon next cpm dos fpc}; do
+TARGETS="tp-cpm tp-dos pasta-agon pasta-next pasta-cpm pasta-msx1 pasta-msx2 fpc"
+
+for t in ${*:-$TARGETS}; do
   case $t in
-    agon)
-      package agon agon "the Agon Light" \
-        "$BUILD/agon/advent.bin $BUILD/agon/advent.ovr $BUILD/agon/*.dta" \
+    tp-cpm)
+      package tp-cpm tp-cpm "CP/M (Z80)" "Turbo Pascal 3" \
+        "$BUILD/tp-cpm/advent.com $BUILD/tp-cpm/*.dta" \
+"Copy all files to a CP/M disk and type \"advent\". Needs a Z80 and a TPA up
+to at least \$E800 (Turbo Pascal 3 end address)."
+      ;;
+    tp-dos)
+      package tp-dos tp-dos "MS-DOS" "Turbo Pascal 5.5" \
+        "$BUILD/tp-dos/advent.exe $BUILD/tp-dos/*.dta" \
+"Copy all files into one directory, change into it and type \"advent\"."
+      ;;
+    pasta-agon)
+      package pasta-agon pasta-agon "the Agon Light" "PASTA/80" \
+        "$BUILD/pasta-agon/advent.bin $BUILD/pasta-agon/advent.ovr $BUILD/pasta-agon/*.dta" \
 "Copy all files into one directory on the SD card, change into it and type
 \"advent\". The game opens its data files without a path, so it must be
 started from that directory. Needs MOS 3."
       ;;
-    next)
-      package next next "the ZX Spectrum Next" "$BUILD/next/advent.run" \
+    pasta-next)
+      package pasta-next pasta-next "the ZX Spectrum Next" "PASTA/80" \
+        "$BUILD/pasta-next/advent.run" \
 "Copy the directory advent.run (including all files in it) to the SD card and
 select it in the Next's file browser. A directory ending in .run starts its
 BASIC loader automatically (press Symbol Shift + Enter to see its contents
@@ -111,22 +139,35 @@ opens them without a path. The game runs at 28 MHz and uses the Next's extra
 RAM for overlays. There is no command line on the Next, so the random seed
 below doesn't apply there."
       ;;
-    cpm)
-      package cpm cpm "CP/M (Z80)" \
-        "$BUILD/cpm/advent.com $BUILD/cpm/*.dta" \
+    pasta-cpm)
+      package pasta-cpm pasta-cpm "CP/M (Z80)" "PASTA/80" \
+        "$BUILD/pasta-cpm/advent.com $BUILD/pasta-cpm/advent.o?? $BUILD/pasta-cpm/*.dta" \
 "Copy all files to a CP/M disk and type \"advent\". Needs a Z80 and a TPA up
-to at least \$E800 (Turbo Pascal 3 end address)."
+to at least \$B000. The overlays (ADVENT.O00 to ADVENT.O07) are loaded from
+the current drive whenever they are needed."
       ;;
-    dos)
-      package tp55 dos "MS-DOS" \
-        "$BUILD/tp55/advent.exe $BUILD/tp55/*.dta" \
-"Copy all files into one directory, change into it and type \"advent\"."
+    pasta-msx1)
+      package pasta-msx1 pasta-msx1 "MSX with MSX-DOS 1" "PASTA/80" \
+        "$BUILD/pasta-msx1/advent.com $BUILD/pasta-msx1/advent.o?? $BUILD/pasta-msx1/*.dta" \
+"Copy all files into one directory of a disk, change into it and type
+\"advent\". Runs on any MSX with MSX-DOS 1, MSX-DOS 2 or Nextor. The overlays
+(ADVENT.O00 to ADVENT.O07) are loaded from disk whenever they are needed.
+On a 40 column screen the texts are wrapped at word boundaries; on an MSX2
+with MSX-DOS 2, \"MODE 80\" before starting the game shows them as they are."
+      ;;
+    pasta-msx2)
+      package pasta-msx2 pasta-msx2 "MSX2 with MSX-DOS 2" "PASTA/80" \
+        "$BUILD/pasta-msx2/advent.com $BUILD/pasta-msx2/advent.o?? $BUILD/pasta-msx2/*.dta" \
+"Copy all files into one directory of a disk, change into it and type
+\"advent\". Needs an MSX2 with MSX-DOS 2 or Nextor and a memory mapper with
+enough free RAM, since all overlays (ADVENT.O00 to ADVENT.O07) are loaded into
+RAM when the game starts. The game switches to 80 columns."
       ;;
     fpc)
       package_fpc
       ;;
     *)
-      echo "Unknown target $t (agon, next, cpm, dos, fpc)"
+      echo "Unknown target $t ($TARGETS)"
       exit 1
       ;;
   esac

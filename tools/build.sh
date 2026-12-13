@@ -3,9 +3,10 @@
 # with --test, test.sh) in each source tree:
 #
 #   src/fpc    Host (Free Pascal), optional      -> build/fpc/
-#   src/tp3    CP/M (Turbo Pascal 3)             -> build/cpm/
-#   src/tp55   DOS (Turbo Pascal 5.5), optional  -> build/tp55/
-#   src/pasta  Agon (PASTA/80)                   -> build/agon/
+#   src/tp3    CP/M (Turbo Pascal 3)             -> build/tp-cpm/
+#   src/tp55   DOS (Turbo Pascal 5.5), optional  -> build/tp-dos/
+#   src/pasta  Agon, Next, CP/M, MSX, MSX2       -> build/pasta-*/
+#              (PASTA/80)
 #
 # Each tree creates its data files (*.DTA) with its own ADVFLS. The tests play
 # the 350 point walkthrough with the random seed 1234 and compare the
@@ -30,8 +31,9 @@ rm -rf "$BUILD/test"
 FAILED=0
 for t in $TREES; do
   case $t in
-    pasta) out=agon ;;
-    tp3) out=cpm ;;
+    pasta) out=pasta-agon ;;
+    tp3) out=tp-cpm ;;
+    tp55) out=tp-dos ;;
     *) out=$t ;;
   esac
   # Skipped builds (missing compiler) leave no output directory.

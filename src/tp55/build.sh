@@ -1,5 +1,5 @@
 #!/bin/bash
-# Builds the Turbo Pascal 5.5 version for DOS.  -> build/tp55/
+# Builds the Turbo Pascal 5.5 version for DOS.  -> build/tp-dos/
 #
 # Compiles ADVFLS and the game with TPC under emu2 and creates the data files
 # (*.DTA) with ADVFLS. Skipped if TPC.EXE (TP55DIR) or emu2 (EMU2) isn't
@@ -7,7 +7,7 @@
 set -e
 HERE=$(cd "$(dirname "$0")" && pwd)
 . "$HERE/../../tools/common.sh"
-OUT="$BUILD/tp55"
+OUT="$BUILD/tp-dos"
 rm -rf "$OUT"
 if [ ! -e "$TP55DIR/TPC.EXE" ] || [ ! -x "$EMU2" ]; then
   echo "=== DOS (Turbo Pascal 5.5): TPC.EXE or emu2 not found, skipped"
