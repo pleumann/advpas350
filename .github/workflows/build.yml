@@ -38,7 +38,7 @@ jobs:
         shell: bash
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install Free Pascal (Linux)
         if: runner.os == 'Linux'
@@ -75,7 +75,7 @@ jobs:
         run: tools/package.sh fpc
 
       - name: Keep zip as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: advpas350-fpc-${{ matrix.name }}
           path: build/release/*.zip
