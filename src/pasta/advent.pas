@@ -138,6 +138,10 @@ out overlays is presently only slightly noticable by the player.  }
 BEGIN {MAIN PROGRAM}
 {$IFDEF SYS_ZXNEXT}
     SETCPUSPEED(3);	{ CHANGED: Run the Next at 28 MHz.  }
+    { CHANGED: LAYER 1,1 with a 5 pixel font (51 columns), cleared.  }
+    NEXTLAYER;
+    WRITE(CHR(30),CHR(5),CHR(14));
+    WRAPW:=NEXTCOLS-1;
 {$ENDIF}
 {$IFDEF SYS_MSX2}
     SETSCREENWIDTH(80);	{ CHANGED: The texts are 72 columns wide.  }

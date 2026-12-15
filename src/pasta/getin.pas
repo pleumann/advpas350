@@ -59,6 +59,11 @@ BEGIN {Getin}
 	BEGIN
 		{Skip a line from last output}
 		WRITELN;
+{$IFDEF SYS_ZXNEXT}
+		{ CHANGED: Restart the window's auto-pause, so it only stops
+		when the text since the last input fills the screen.  }
+		WRITE(CHR(26),CHR(23));
+{$ENDIF}
 		{Write a prompt for input}
 		WRITE('->');
 		{Read raw player input into line buffer}

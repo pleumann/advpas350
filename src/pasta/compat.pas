@@ -41,6 +41,32 @@ CONST
     WRAPCOL:INTEGER=0;
     WRAPCH:CHAR=' ';
 
+{$IFDEF SYS_ZXNEXT}
+{  Switches the Next to LAYER 1,1 (the ULA screen, but printed through the
+NextZXOS window driver, which supports narrower fonts).  Uses IDE_MODE via
+M_P3DOS (A=1, B'=layer, C'=sub-mode).  }
+PROCEDURE NEXTLAYER; REGISTER; INLINE
+(
+    $11 / $D5 / $01 /	{ ld   de,$01d5	}
+    $3E / $01 /		{ ld   a,1	}
+    $D9 /		{ exx		}
+    $01 / $01 / $01 /	{ ld   bc,$0101	}
+    $D9 /		{ exx		}
+    $0E / $07 /		{ ld   c,7	}
+    $CF / $94		{ rst  8 / $94	}
+);
+
+{  Returns the number of columns of the current mode (IDE_MODE, A=0).  }
+FUNCTION NEXTCOLS:INTEGER; REGISTER; INLINE
+(
+    $11 / $D5 / $01 /	{ ld   de,$01d5	}
+    $AF /		{ xor  a	}
+    $0E / $07 /		{ ld   c,7	}
+    $CF / $94 /		{ rst  8 / $94	}
+    $26 / $00		{ ld   h,0	}
+);
+{$ENDIF}
+
 {  Outputs one line of message text.  The texts are filled to 72 columns.
 On narrower screens the lines of a message are joined and wrapped at word
 boundaries, so SAYEND has to follow the last line.  Lines starting with a
