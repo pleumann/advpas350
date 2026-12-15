@@ -4,3 +4,7 @@
 # macOS, Python
 .DS_Store
 __pycache__/
+
+# CSpect and PASTA/80 IDE
+cspect_win.dat
+lastrun.txt
