@@ -31,7 +31,7 @@ The following table shows the status per compiler and target.
 | Turbo Pascal 3 | CP/M | Works (`advent.com` 43,136 bytes plus 6.4K data at run time, no overlays needed), completes the 350 point walkthrough. | ![Screenshot](images/cpm.png) |
 | Turbo Pascal 5.5 | DOS           | Works (33K code), completes the 350 point walkthrough. | ![Screenshot](images/dos.png) |
 | PASTA/80 | Agon          | Works, with overlays (`advent.bin` 24,796 bytes, `advent.ovr` 65,536 bytes for eight 8K slots). Completes the 350 point walkthrough. Also played on a real Agon, including saving and restoring a game. | ![Screenshot](images/agon.png) |
-| PASTA/80 | Spectrum Next | Works with overlays, at 28 MHz. Needs to be compiled to start address $6000 (resident part 22.9K, leaving 8.1K heap). The texts are word-wrapped for the 32 column screen. Played manually in CSpect and on a real Next (up to the bird and the rod, including saving and restoring a game), walkthrough not yet run due to lack of automation. | ![Screenshot](images/next.png) |
+| PASTA/80 | Spectrum Next | Works with overlays, at 28 MHz. Needs to be compiled to start address $6000 (resident part 23.0K, leaving 8.0K heap). Runs in LAYER 1,1 with a 5 pixel font, so the texts are word-wrapped to 51 columns. Played manually in CSpect and on a real Next (up to the bird and the rod, including saving and restoring a game), walkthrough not yet run due to lack of automation. | ![Screenshot](images/next.png) |
 | PASTA/80 | CP/M          | Works, with overlays loaded from disk (`advent.com` 24,751 bytes, eight overlay files `advent.o00` to `advent.o07` with 3.3K to 7.1K each). Needs a TPA up to $B000 only. Completes the 350 point walkthrough. Also played under CP/M Plus on the Spectrum Next (in CSpect, see screenshot). | ![Screenshot](images/pasta-cpm.png) |
 | PASTA/80 | MSX           | Works on any MSX with MSX-DOS 1, MSX-DOS 2 or Nextor, with overlays loaded from disk like on CP/M. The texts are word-wrapped to the current screen width (`WIDTH`/`MODE`, e.g. 40 columns). Completes the 350 point walkthrough (in openMSX). | ![Screenshot](images/msx1.png) |
 | PASTA/80 | MSX2          | Works on an MSX2 with MSX-DOS 2 or Nextor and a memory mapper, which holds the overlays. Switches to 80 columns. Completes the 350 point walkthrough (in openMSX). | ![Screenshot](images/msx2.png) |
@@ -282,13 +282,14 @@ Some notes on these:
   and in files on disk on CP/M and MSX-DOS 1. The TP3 version fits into a CP/M
   TPA without overlays.
 - **Word wrap.** The texts in `ADVENTURE.DAT` are filled to 72 columns, which
-  doesn't fit the 32 columns of the Spectrum or the usual 40 columns of the
-  MSX.
+  doesn't fit the 32 columns of the Spectrum, the 51 columns of the Next
+  version or the usual 40 columns of the MSX.
   So in PASTA/80, `SAYLINE` joins the lines of a message and wraps them at word
   boundaries to `ScreenWidth - 1` columns (one less, since some machines
   already move the cursor to the next line after writing the last column).
   On the MSX, `ScreenWidth` is the width currently set with `WIDTH` or `MODE`,
-  so the MSX version adapts to it. Lines starting with a blank, like the
+  so the MSX version adapts to it. On the Next, the width comes from NextZXOS
+  (see below). Lines starting with a blank, like the
   "POOF!!" in message 82, start a new line, so they keep their layout. `SPEAK` and `PSPEAK` call the new `SAYEND`
   after the last line of a message. On screens with at least 73 columns
   (CP/M, Agon, MSX2) and when compiled with `--printer` (which the MSX tests
@@ -302,9 +303,16 @@ Some notes on these:
   `pasta80 --zxnext --ovr --dir --start 0x6000 --release advent.pas`, into
   `build/pasta-next/advent.run` (a directory the Next starts directly, including the
   data files). The resident part only fits if it starts at `$6000`. The main program switches the Next to 28 MHz
-  (`SETCPUSPEED(3)`, only compiled for `SYS_ZXNEXT`). On all Spectrum
-  targets, `SAYLINE` sets the ROM's scroll counter (`SCR_CT`, address 23692)
-  to 255 before each line, so long messages never stop with "Scroll?". To
+  (`SETCPUSPEED(3)`, only compiled for `SYS_ZXNEXT`) and to LAYER 1,1, the
+  ULA screen printed through the NextZXOS window driver: `NEXTLAYER` calls
+  `IDE_MODE` via `M_P3DOS`, control code 30,5 selects the 5 pixel font
+  (51 columns), and `NEXTCOLS` asks `IDE_MODE` for the resulting width. The
+  window pauses (black square, press SPACE) when a screen full of text
+  scrolls by, so `GETIN` restarts that auto-pause (control code 26,23) before
+  each prompt: it only stops when the text since the last input doesn't fit
+  the screen. On all Spectrum targets, `SAYLINE` also sets the ROM's scroll
+  counter (`SCR_CT`, address 23692) to 255 before each line, so long messages
+  never stop with "Scroll?" in layer 0. To
   try it in an emulator, start `build/pasta-next/advent.run` there (e.g. CSpect
   with an SD card image containing it).
 
